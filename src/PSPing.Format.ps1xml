@@ -1,0 +1,67 @@
+<Configuration>
+  <ViewDefinitions>
+    <View>
+      <Name>PSPing.AdapterAddressResult</Name>
+      <ViewSelectedBy>
+        <TypeName>PSPing.AdapterAddressResult</TypeName>
+      </ViewSelectedBy>
+      <CustomControl>
+        <CustomEntries>
+          <CustomEntry>
+            <CustomItem>
+              <ExpressionBinding>
+                <ScriptBlock><![CDATA[
+                  $adapter = $_
+                  $width = [Math]::Max(60, $Host.UI.RawUI.WindowSize.Width - 5)
+                  $lines = @(
+                      "InterfaceAlias : $($adapter.InterfaceAlias)"
+                      foreach ($role in 'GatewayResults', 'DnsResults') {
+                          '{0,-14} : ' -f $role
+                          if ($adapter.$role.Count) {
+                              $adapter.$role |
+                                  Format-Table IPAddress, Status, ErrorMessage -AutoSize -Wrap |
+                                  Out-String -Stream -Width $width |
+                                  Where-Object { $_.Trim() } |
+                                  ForEach-Object { '    ' + $_.TrimEnd() }
+                          } else {
+                              '    (none)'
+                          }
+                      }
+                  )
+                  $lines -join [Environment]::NewLine
+                ]]></ScriptBlock>
+              </ExpressionBinding>
+              <NewLine/>
+              <NewLine/>
+            </CustomItem>
+          </CustomEntry>
+        </CustomEntries>
+      </CustomControl>
+    </View>
+    <View>
+      <Name>PSPing.DNSLookupResult</Name>
+      <ViewSelectedBy>
+        <TypeName>PSPing.DNSLookupResult</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <TableHeaders>
+          <TableColumnHeader><Width>12</Width></TableColumnHeader>
+          <TableColumnHeader><Width>15</Width></TableColumnHeader>
+          <TableColumnHeader><Width>8</Width></TableColumnHeader>
+          <TableColumnHeader><Label>Addresses</Label></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <Wrap/>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Resolver</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Server</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Status</PropertyName></TableColumnItem>
+              <TableColumnItem><ScriptBlock>$_.Addresses -join ', '</ScriptBlock></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+  </ViewDefinitions>
+</Configuration>
