@@ -9,12 +9,6 @@ if(-not (Test-Path $binPath)){
    New-Item -ItemType Directory -Force -Path $binPath | Out-Null
 }
 
-$psd1 = Get-ChildItem -Path $binPath -Recurse -Filter 'PSPing.psd1' | Select-Object -Last 1 -ExpandProperty FullName
-if(-not $psd1){
-    Write-Host "PSPing.psd1 not found in $binPath. Please build the module before running tests."
-    exit 1
-}
-
 # Set test parameters for all tests
 $config = New-PesterConfiguration
 $config.Output.Verbosity = 'Detailed'

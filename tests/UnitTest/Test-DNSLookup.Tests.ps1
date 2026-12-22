@@ -3,7 +3,7 @@ BeforeAll { . "$PSScriptRoot/BeforeAll.ps1" }
 
 Describe 'Test-DNSLookup' {
     BeforeEach {
-        Mock Resolve-DnsName -ModuleName PSPing {
+        Mock Resolve-HostAddress -ModuleName PSPing {
             if ($PesterBoundParameters['Server'] -contains '8.8.8.8') { throw 'Timeout' }
             if ($PesterBoundParameters['Server'] -contains '9.9.9.9') { return }
             [pscustomobject]@{ NameHost = 'alias.example' }
@@ -25,7 +25,7 @@ Describe 'Test-DNSLookup' {
         $result.Count | Should -Be 1
         $result[0].Status | Should -Be 'Success' -Because $result[0].ErrorMessage
         $result[0].Addresses | Should -Be @('192.0.2.1','192.0.2.2')
-        Should -Invoke Resolve-DnsName -ModuleName PSPing -Exactly -Times 1 -ParameterFilter {
+        Should -Invoke Resolve-HostAddress -ModuleName PSPing -Exactly -Times 1 -ParameterFilter {
             -not $PesterBoundParameters.ContainsKey('Server') -and $Type -eq 'A'
         }
     }

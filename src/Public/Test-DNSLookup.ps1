@@ -1,10 +1,10 @@
 function Test-DNSLookup {
     <#
     .SYNOPSIS
-    Looks up IPv4 or IPv6 addresses using Windows DNS and optional public resolvers.
+    Looks up IPv4 or IPv6 addresses using system DNS and optional public resolvers.
 
     .DESCRIPTION
-    Test-DNSLookup calls Resolve-DnsName for each name using the system DNS
+    Test-DNSLookup queries each name using the system DNS
     configuration first. With Popular, it then queries three public resolvers
     individually and skips the hosts file for those queries. Each result contains
     the distinct addresses returned by one resolver. A failed query produces an
@@ -58,7 +58,9 @@ function Test-DNSLookup {
     or Error when the query throws an exception.
 
     .NOTES
-    Requires Resolve-DnsName. Use Format-List * to inspect the name, record type,
+    Windows uses Resolve-DnsName. Linux uses the system resolver for the default
+    lookup and sends public queries directly to port 53.
+    Use Format-List * to inspect the name, record type,
     and error details omitted from the default table.
 
     .LINK
@@ -89,16 +91,15 @@ function Test-DNSLookup {
     }
     process {
         foreach ($resolver in $resolvers.GetEnumerator()) {
-            $query = @{ Name = $Name; Type = $Type; DnsOnly = $true; ErrorAction = 'Stop' }
+            $query = @{ Name = $Name; Type = $Type; ErrorAction = 'Stop' }
             if ($resolver.Value) {
                 $query.Server = $resolver.Value
-                $query.NoHostsFile = $true
             }
 
             $addresses = @()
             $detail = $null
             try {
-                $addresses = @(Resolve-DnsName @query |
+                $addresses = @(Resolve-HostAddress @query |
                     Where-Object { $_.IPAddress } |
                     Select-Object -ExpandProperty IPAddress -Unique)
                 $status = if ($addresses.Count) { 'Success' } else { 'NoData' }

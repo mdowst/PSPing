@@ -1,10 +1,10 @@
 function Test-AdapterAddress {
     <#
     .SYNOPSIS
-    Pings the default gateways and DNS servers configured on each Windows adapter.
+    Pings the default gateways and DNS servers configured on each network adapter.
 
     .DESCRIPTION
-    Test-AdapterAddress reads all adapters reported by Get-NetIPConfiguration -All.
+    Test-AdapterAddress reads all network adapters reported by the operating system.
     For each adapter, it uses Test-Ping to test each distinct address once. If the
     same address serves as both gateway and DNS server, its result appears in both
     groups. Adapters without configured targets are included with empty result arrays.
@@ -41,7 +41,9 @@ function Test-AdapterAddress {
     RoundtripTimeMs, and ErrorMessage from Test-Ping.
 
     .NOTES
-    Requires Get-NetIPConfiguration. Windows selects the route for each request,
+    Windows uses Get-NetIPConfiguration. Linux uses .NET network interfaces and
+    may report the same system DNS servers on multiple interfaces.
+    The operating system selects the route for each request,
     so the adapter grouping identifies where the address was configured.
     A successful ping confirms an ICMP reply. Use Test-DNSLookup to check DNS
     resolution.
@@ -61,11 +63,10 @@ function Test-AdapterAddress {
         [int] $TimeoutMilliseconds = 2000
     )
 
-    foreach ($adapter in Get-NetIPConfiguration -All -ErrorAction Stop) {
+    foreach ($adapter in Get-AdapterConfiguration) {
         $index = $adapter.InterfaceIndex
-        $gateways = @($adapter.IPv4DefaultGateway.NextHop) + @($adapter.IPv6DefaultGateway.NextHop)
-        $gatewayIPs = @(Resolve-AdapterAddress $gateways $index)
-        $dnsIPs = @(Resolve-AdapterAddress $adapter.DNSServer.ServerAddresses $index)
+        $gatewayIPs = @(Resolve-AdapterAddress $adapter.Gateways $index)
+        $dnsIPs = @(Resolve-AdapterAddress $adapter.Servers $index)
         $unique = @($gatewayIPs + $dnsIPs | Sort-Object -Unique)
         $results = @()
         if ($unique.Count) {
@@ -76,7 +77,7 @@ function Test-AdapterAddress {
             PSTypeName     = 'PSPing.AdapterAddressResult'
             InterfaceAlias = $adapter.InterfaceAlias
             InterfaceIndex = $index
-            Status         = $adapter.NetAdapter.Status
+            Status         = $adapter.Status
             GatewayResults = @($results | Where-Object IPAddress -In $gatewayIPs)
             DnsResults     = @($results | Where-Object IPAddress -In $dnsIPs)
         }
