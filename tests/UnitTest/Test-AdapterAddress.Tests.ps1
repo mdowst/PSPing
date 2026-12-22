@@ -1,6 +1,5 @@
-BeforeAll {
-    Import-Module "$PSScriptRoot/../../src/PSPing.psd1" -Force
-}
+# Pester tests for Test-AdapterAddress
+BeforeAll { . "$PSScriptRoot/BeforeAll.ps1" }
 
 Describe 'Test-AdapterAddress' {
     It 'groups shared and scoped addresses and retains adapters without targets' {
@@ -16,7 +15,7 @@ Describe 'Test-AdapterAddress' {
             [pscustomobject]@{ InterfaceAlias = 'Empty'; InterfaceIndex = 8 }
         }
         Mock Test-Ping -ModuleName PSPing {
-            foreach ($ip in $IPAddress) {
+            foreach ($ip in $PesterBoundParameters['IPAddress']) {
                 [pscustomobject]@{ IPAddress = $ip.ToString(); Status = 'TimedOut' }
             }
         }
@@ -32,8 +31,12 @@ Describe 'Test-AdapterAddress' {
         $display | Should -Match 'GatewayResults\s+:\s+IPAddress\s+Status\s+ErrorMessage'
         $display | Should -Match 'DnsResults\s+:\s+IPAddress\s+Status\s+ErrorMessage'
         $display | Should -Match 'DnsResults\s+:\s+\(none\)'
+        Should -Invoke Get-NetIPConfiguration -ModuleName PSPing -Times 1 -Exactly -ParameterFilter {
+            $PesterBoundParameters['All']
+        }
         Should -Invoke Test-Ping -ModuleName PSPing -Times 1 -Exactly -ParameterFilter {
-            $IPAddress.Count -eq 3 -and $TimeoutMilliseconds -eq 500
+            $PesterBoundParameters['IPAddress'].Count -eq 3 -and
+                $PesterBoundParameters['TimeoutMilliseconds'] -eq 500
         }
     }
 }

@@ -86,31 +86,31 @@ function Add-ExamplePowerShellFence {
     Set-Content -LiteralPath $Path -Value $updated
 }
 
-if (-not (Test-Path .\bin\PSNotes\)) {
+if (-not (Test-Path .\bin\PSPing\)) {
     throw "Project must be built first"
 }
 
-$psd1 = Get-ChildItem .\bin -Filter 'PSNotes.psd1' -Recurse | Select-Object -Last 1 
+$psd1 = Get-ChildItem .\bin -Filter 'PSPing.psd1' -Recurse | Select-Object -Last 1 
 Import-Module $psd1.FullName -Force
 
 Get-ChildItem .\Documentation -Filter '*.md' -Recurse | Remove-Item -Force
 
 $newMarkdownCommandHelpSplat = @{
-    ModuleInfo     = Get-Module PSNotes
+    ModuleInfo     = Get-Module PSPing
     OutputFolder   = '.\Documentation'
     HelpVersion    = '1.0.0.0'
     WithModulePage = $true
 }
 New-MarkdownCommandHelp @newMarkdownCommandHelpSplat
 
-Get-ChildItem .\Documentation\PSNotes -Filter '*.md' | ForEach-Object {
+Get-ChildItem .\Documentation\PSPing -Filter '*.md' | ForEach-Object {
     Add-ExamplePowerShellFence -Path $_.FullName
 }
 
-Get-ChildItem .\Documentation\PSNotes -Filter 'PSNotes.md' | Move-Item -Destination '.\Documentation\Commands.md' -Force
+Get-ChildItem .\Documentation\PSPing -Filter 'PSPing.md' | Move-Item -Destination '.\Documentation\Commands.md' -Force
 
-Get-ChildItem .\Documentation\PSNotes -Filter '*.md' | Move-Item -Destination .\Documentation -Force
-Remove-Item -Path .\Documentation\PSNotes -Force
+Get-ChildItem .\Documentation\PSPing -Filter '*.md' | Move-Item -Destination .\Documentation -Force
+Remove-Item -Path .\Documentation\PSPing -Force
 
 Set-Location -LiteralPath $currentPath
 #>

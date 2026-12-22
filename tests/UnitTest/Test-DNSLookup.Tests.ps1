@@ -1,12 +1,11 @@
-BeforeAll {
-    Import-Module "$PSScriptRoot/../../src/PSPing.psd1" -Force
-}
+# Pester tests for Test-DNSLookup
+BeforeAll { . "$PSScriptRoot/BeforeAll.ps1" }
 
 Describe 'Test-DNSLookup' {
     BeforeEach {
         Mock Resolve-DnsName -ModuleName PSPing {
-            if ($Server -contains '8.8.8.8') { throw 'Timeout' }
-            if ($Server -contains '9.9.9.9') { return }
+            if ($PesterBoundParameters['Server'] -contains '8.8.8.8') { throw 'Timeout' }
+            if ($PesterBoundParameters['Server'] -contains '9.9.9.9') { return }
             [pscustomobject]@{ NameHost = 'alias.example' }
             [pscustomobject]@{ IPAddress = '192.0.2.1' }
             [pscustomobject]@{ IPAddress = '192.0.2.2' }
@@ -16,7 +15,7 @@ Describe 'Test-DNSLookup' {
     It 'displays four default columns while retaining the full result' {
         $lookup = Test-DNSLookup example.com
         $table = $lookup | Out-String -Width 100
-        $table | Should -Match '(?m)^Resolver\s+Server\s+Addresses\s+Status\s*$'
+        $table | Should -Match '(?m)^Resolver\s+Server\s+Status\s+Addresses\s*$'
         $table | Should -Match '192\.0\.2\.1, 192\.0\.2\.2'
         $lookup.Name | Should -Be 'example.com'
     }
@@ -24,9 +23,10 @@ Describe 'Test-DNSLookup' {
     It 'uses only system DNS by default' {
         $result = @(Test-DNSLookup example.com)
         $result.Count | Should -Be 1
+        $result[0].Status | Should -Be 'Success' -Because $result[0].ErrorMessage
         $result[0].Addresses | Should -Be @('192.0.2.1','192.0.2.2')
         Should -Invoke Resolve-DnsName -ModuleName PSPing -Exactly -Times 1 -ParameterFilter {
-            -not $Server -and $Type -eq 'A'
+            -not $PesterBoundParameters.ContainsKey('Server') -and $Type -eq 'A'
         }
     }
 

@@ -90,10 +90,6 @@ Get-ChildItem -LiteralPath $destRoot -Filter 'PSPing.psd1' -Recurse | ForEach-Ob
     Write-Host "Manifest valid." -ForegroundColor Green
 }
 
-Get-ChildItem -LiteralPath $destRoot -Filter 'PSPing.psm1' -Recurse | ForEach-Object {
-    Out-File -Append -FilePath $_.FullName -Encoding UTF8 -InputObject "`n`nInitialize-PSPingtore`nSet-Alias -Name psnote -Value Get-PSNoteMenu -Force`n"
-}
-
 # Create NuGet Package
 Set-Location -Path $PSScriptRoot
 $psd1 = Get-ChildItem $OutDir -Filter '*.psd1' -Recurse | Select-Object -Last 1

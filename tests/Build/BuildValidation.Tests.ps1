@@ -1,4 +1,4 @@
-Get-Module PSNotes | Remove-Module -Force -ErrorAction SilentlyContinue
+Get-Module PSPing | Remove-Module -Force -ErrorAction SilentlyContinue
 $Global:TopLevel = $PSScriptRoot
 while ( -not (Test-Path (Join-Path $Global:TopLevel 'src'))) {
     $Global:TopLevel = Split-Path $Global:TopLevel -Parent
@@ -6,9 +6,9 @@ while ( -not (Test-Path (Join-Path $Global:TopLevel 'src'))) {
 
 BeforeAll {
     Set-StrictMode -Version Latest
-    $psd1 = (Get-ChildItem -Path (Join-Path $Global:TopLevel 'bin') -Recurse -Filter 'PSNotes.psd1').FullName
+    $psd1 = (Get-ChildItem -Path (Join-Path $Global:TopLevel 'bin') -Recurse -Filter 'PSPing.psd1').FullName
     Import-Module $psd1 -Force
-    $script:Version = [regex]::Match($psd1.ToLower(), '\\psnotes\\([0-9]+(?:\.[0-9]+)*)\\psnotes\.psd1').Groups[1].Value
+    $script:Version = [regex]::Match($psd1.ToLower(), '\\psping\\([0-9]+(?:\.[0-9]+)*)\\psping\.psd1').Groups[1].Value
 }
 
 Describe 'Build Script Validation' {
@@ -35,7 +35,7 @@ Describe 'Build Script Validation' {
             'Test-DNSLookup',
             'Test-Ping'
         )
-        $exportedFunctions = (Get-Command -Module PSNotes -CommandType Function).Name
+        $exportedFunctions = (Get-Command -Module PSPing -CommandType Function).Name
         foreach ($func in $expectedFunctions) {
             $exportedFunctions | Should -Contain $func
         }

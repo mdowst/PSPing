@@ -1,15 +1,71 @@
 function Test-DNSLookup {
     <#
     .SYNOPSIS
-    Resolves a name with Windows DNS and optionally compares public resolvers.
+    Looks up IPv4 or IPv6 addresses using Windows DNS and optional public resolvers.
+
+    .DESCRIPTION
+    Test-DNSLookup calls Resolve-DnsName for each name using the system DNS
+    configuration first. With Popular, it then queries three public resolvers
+    individually and skips the hosts file for those queries. Each result contains
+    the distinct addresses returned by one resolver. A failed query produces an
+    error result and processing continues with the next resolver.
+
+    .PARAMETER Name
+    The DNS name to resolve. Supply one name directly or pipe multiple names
+    as individual strings.
+
     .PARAMETER Popular
-    Also sends the name to Google, Cloudflare, and Quad9. Avoid private names.
+    Also queries Google (8.8.8.8), Cloudflare (1.1.1.1), and Quad9 (9.9.9.9).
+    This sends the requested name to third parties. Avoid using it for private names.
+
     .PARAMETER Type
-    Request IPv4 (A, default) or IPv6 (AAAA) addresses.
+    The DNS record type. Use A for IPv4 addresses (the default) or AAAA for IPv6.
+
     .EXAMPLE
-    Test-DNSLookup example.com -Popular
+    PS> Test-DNSLookup -Name 'example.com'
+
+    Looks up IPv4 addresses using the system DNS configuration.
+
     .EXAMPLE
-    Test-DNSLookup example.com -Type AAAA
+    PS> Test-DNSLookup -Name 'example.com' -Popular
+
+    Compares the default IPv4 lookup with the three public resolvers.
+
+    .EXAMPLE
+    PS> Test-DNSLookup -Name 'example.com' -Type AAAA
+
+    Requests IPv6 addresses from the system resolver.
+
+    .EXAMPLE
+    PS> Test-DNSLookup -Name 'example.com' -Type AAAA -Popular
+
+    Compares IPv6 answers across all four resolvers.
+
+    .EXAMPLE
+    PS> 'example.com','example.org' | Test-DNSLookup -Type A | Select-Object Name, Addresses
+
+    Looks up two names and includes each name alongside its IPv4 addresses.
+
+    .INPUTS
+    System.String
+    You can pipe DNS names to this command.
+
+    .OUTPUTS
+    PSPing.DNSLookupResult
+    One object per name and resolver with Name, Resolver, Server, Type, Addresses,
+    Status, and ErrorMessage. Server is empty for the default lookup. Status is
+    Success when addresses are present, NoData when the query returns no addresses,
+    or Error when the query throws an exception.
+
+    .NOTES
+    Requires Resolve-DnsName. Use Format-List * to inspect the name, record type,
+    and error details omitted from the default table.
+
+    .LINK
+    Resolve-DnsName
+
+    .LINK
+    Test-Ping
     #>
     [CmdletBinding()]
     param(

@@ -31,11 +31,3 @@ Invoke-Pester -Configuration $config
 $config.Run.Path = (Join-Path $TestPath 'UnitTest')
 $config.TestResult.OutputPath   = (Join-Path $binPath 'Pester.TestResults.xml')
 Invoke-Pester -Configuration $config
-
-
-
-<# Run Build Tests
-$config.Run.Path = (Join-Path $TestPath 'Build')
-$config.TestResult.OutputPath   = (Join-Path $binPath 'Build.TestResults.xml')
-Invoke-Pester -Configuration $config
-#>

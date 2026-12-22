@@ -1,6 +1,5 @@
-BeforeAll {
-    Import-Module "$PSScriptRoot/../../src/PSPing.psd1" -Force
-}
+# Pester tests for Test-Ping
+BeforeAll { . "$PSScriptRoot/BeforeAll.ps1" }
 
 Describe 'Test-Ping' {
     It 'returns a successful result for each loopback address' {

@@ -24,3 +24,7 @@ $config.TestResult.OutputFormat = 'JUnitXml'
 $config.Run.Path = (Join-Path $TestPath 'Build')
 $config.TestResult.OutputPath   = (Join-Path $binPath 'Build.TestResults.xml')
 Invoke-Pester -Configuration $config
+
+$env:PSPING_TEST_DIRECTORY = "$PSScriptRoot/../bin/PSPing"
+
+. "$PSScriptRoot\tests.ps1"
